@@ -1,5 +1,7 @@
 # Pre 全貌（定稿版）：结构、每页内容、台词、时间、Q&A
 
+> ⚠️ **已被 `docs/pre_script_v3.md` 取代**（新开场 2–4 页、页码整体后移、完整逐字稿）。本文件保留作历史参考。
+
 > 对应幻灯片：`report/Forgettability_EPS_Presentation_v2.pptx`（27 页：正文 13 页 + 谢谢 + 参考文献 + 附录 12 页）。
 > 生成脚本：`scripts/build_slides_v2.py`。实验细节见 `docs/pre_walkthrough.md` 和 `docs/exp00_analysis.md` 到 `docs/exp04_analysis.md`。
 > **B 负责的第 4–10 页，以逐字稿 `docs/script_v2_B.md` 为准**（按点击顺序写，台词和屏幕上的字一一对应）；下面第三部分这几页的台词骨架只作概要。
