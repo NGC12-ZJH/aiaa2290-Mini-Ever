@@ -1,0 +1,213 @@
+<title>Proving Forgetting Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* Layout: a single reading column like a printed proposal, with tables allowed to scroll on their own. */
+:root {
+  --bg: #fbfcfd;
+  --surface: #f1f4f8;
+  --fg: #18202b;
+  --muted: #566273;
+  --rule: #d6dde6;
+  --accent: #2f6fae;          /* CVPR template link blue, darkened for contrast */
+  --planned: #8a5a00;
+  --planned-bg: #fdf3df;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c; --surface: #1b2129; --fg: #e4e9ef; --muted: #9aa6b5;
+    --rule: #2c3542; --accent: #7fb2e5; --planned: #f0c46b; --planned-bg: #2e2614;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161c; --surface: #1b2129; --fg: #e4e9ef; --muted: #9aa6b5;
+  --rule: #2c3542; --accent: #7fb2e5; --planned: #f0c46b; --planned-bg: #2e2614;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+}
+main { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.25rem; }
+header { display: flex; flex-direction: column; gap: .5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; margin: 0; text-wrap: balance; }
+.meta { color: var(--muted); font-size: .92rem; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; margin: 0 0 .6rem; text-wrap: balance; }
+h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 .3rem; }
+p, ul, ol { margin: 0 0 .75rem; max-width: 65ch; }
+li { margin-bottom: .35rem; }
+section { min-width: 0; }
+.thesis { background: var(--surface); border-left: 3px solid var(--accent); padding: 1rem 1.2rem; margin: 0; font-size: 1.02rem; }
+.thesis p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: .5rem 0 .75rem; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; min-width: 34rem; }
+caption { caption-side: top; text-align: left; color: var(--muted); font-size: .85rem; padding-bottom: .4rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: .82rem; letter-spacing: .03em; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: .1rem .45rem; border-radius: 3px; white-space: nowrap; }
+.tag.done { background: var(--surface); color: var(--accent); border: 1px solid var(--rule); }
+.tag.planned { background: var(--planned-bg); color: var(--planned); }
+.note { color: var(--muted); font-size: .9rem; }
+ol.questions li { margin-bottom: .6rem; }
+.refs { font-size: .88rem; color: var(--muted); }
+.refs li { margin-bottom: .25rem; }
+code { font-family: var(--font-mono); font-size: .88em; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">AIAA 2290 · Final Report · Draft outline for discussion</span>
+    <h1>One Passed Test Is Not Proof: Auditing Claims of Machine Unlearning</h1>
+    <span class="meta">Jinghan ZHAO · 4 December 2026 · Individual report, CVPR template, ≤ 8 pages of main text</span>
+  </header>
+
+  <section>
+    <h2>Thesis</h2>
+    <div class="thesis">
+      <p>A claim that a model has "forgotten" someone is only as credible as the evidence behind it. Evidence from a single test is systematically misleading, evidence from the weights alone is impossible in principle, and current regulatory practice accepts neither: it accepts sworn statements. Credible unlearning audits need a never-trained reference model as the yardstick, several independent tests, pre-registered equivalence tests with controls, and evidence about the process that was actually run.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Motivation</h2>
+    <ul>
+      <li><strong>Everalbum / Paravision (FTC, 2021).</strong> The order required deleting photos, face embeddings and the models trained on them. Compliance was confirmed by a statement sworn under penalty of perjury. No technical test was required.</li>
+      <li><strong>noyb v. OpenAI (2024, 2025).</strong> Asked to correct false personal data in ChatGPT, OpenAI said it could not correct the model and could only block certain outputs. Blocking outputs is not removing what the model learned.</li>
+      <li><strong>The research literature</strong> shows repeatedly that "unlearned" models can be made to remember: after quantization, after brief relearning, or under stronger membership-inference attacks.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Research questions</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Each question builds on the previous one: first the standard, then the test, then the tester.</caption>
+        <thead><tr><th>RQ</th><th>Question</th><th>Main evidence</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><strong>What is the yardstick?</strong> Is "the model no longer recognises this person" an adequate standard for forgetting?</td><td>Certified-removal definition (Guo et al. 2020); positive control on our testbed</td></tr>
+          <tr><td>2</td><td><strong>Is one test enough?</strong> Does passing one test imply passing the others?</td><td>Hayes et al. 2025; Zhang et al. 2025; Hu et al. 2025; Łucki et al. 2025; Pawelczyk et al. 2025; Thaker et al. 2024; our six-method × five-test experiment</td></tr>
+          <tr><td>3</td><td><strong>Who tests, and can the test be gamed?</strong> How much should a self-reported audit or a sworn statement count?</td><td>Thudi et al. 2022 vs. Suliman et al. 2024 on forging; Zhang et al. 2024 (verification is fragile); Eisenhofer et al. 2025 (verifiable unlearning); Chen et al. 2021</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Planned structure</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Section</th><th>Content</th><th>Pages</th></tr></thead>
+        <tbody>
+          <tr><td>1. Introduction</td><td>From the Everalbum deletion order to the question "how would anyone know?"; the three RQs; contributions</td><td class="num">0.8</td></tr>
+          <tr><td>2. Background</td><td>Exact vs. approximate unlearning; membership inference (LiRA, U-LiRA); recovery attacks (quantization, relearning); canaries; equivalence vs. significance testing; data forging</td><td class="num">1.2</td></tr>
+          <tr><td>3. Related work</td><td>Organised by RQ. A table of test types, the work that introduced each, and what each test misses when used alone</td><td class="num">1.5</td></tr>
+          <tr><td>4. Testbed and method</td><td>A small face-recognition system (ResNet-50 + ArcFace on CelebA), never-trained reference models, five test levels, pre-registered margins</td><td class="num">0.8</td></tr>
+          <tr><td>5. Results</td><td>Positive control; method × test matrix; forgetting–utility sweep; "teaching to the test" analysis</td><td class="num">1.8</td></tr>
+          <tr><td>6. Toward credible audits</td><td>A layered audit protocol, compared item by item with what the Paravision compliance statement contained; ethical discussion</td><td class="num">1.2</td></tr>
+          <tr><td>7. Limitations and conclusion</td><td>Scale, face domain only, parameter range, no claim about any real company's systems</td><td class="num">0.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">References and appendix are outside the 8-page limit.</p>
+  </section>
+
+  <section>
+    <h2>Evidence from our own experiments</h2>
+    <p>The testbed comes from our group presentation project. In the report I would use only the parts that answer RQ1 and RQ2, and extend them.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Experiment</th><th>Status</th><th>What it shows (or should show)</th></tr></thead>
+        <tbody>
+          <tr><td>Positive control</td><td><span class="tag done">Done</span></td><td>The measurement can tell "seen" from "never seen" identities before any deletion claim is tested.</td></tr>
+          <tr><td>Six methods × five tests</td><td><span class="tag done">Done</span></td><td>Output filtering passes the output test (0% recognised, same as the reference) yet the unfiltered weights still recognise about 74% of the "deleted" people. Two approximate methods (NegGrad+, SCRUB) pass the canary test yet still name about 62–64%. Only retraining passes every test. Shortcut methods each pass a different single test.</td></tr>
+          <tr><td>Membership inference check</td><td><span class="tag done">Done, 2 cells</span></td><td>U-LiRA flags NegGrad+ (AUC 0.95) and does not flag full retraining (AUC 0.51), so the attack does not raise false alarms.</td></tr>
+          <tr><td>Forgetting-strength sweep</td><td><span class="tag planned">Planned</span></td><td>Push approximate methods harder. Can any setting pass the output test without destroying utility, and if so, do the deeper tests still fail?</td></tr>
+          <tr><td>Teaching to the test</td><td><span class="tag planned">Planned</span></td><td>Pick the "best" setting by a single metric and report how it scores on the others.</td></tr>
+          <tr><td>Classifier-head surgery</td><td><span class="tag planned">Optional</span></td><td>Delete only the forgotten identities' rows in the classifier. The weights change and the output test passes, but the features do not change. A minimal "audit-aware" cheat.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Planned experiments have not been run. Their outcomes are open, and the report will state whatever they show.</p>
+  </section>
+
+  <section>
+    <h2>Proposed contribution: a layered audit protocol</h2>
+    <ol>
+      <li><strong>Pre-registration.</strong> Publish margins, tests and the reference construction before testing, to prevent choosing the metric afterwards.</li>
+      <li><strong>Reference yardstick.</strong> Compare with a model that never saw the data, not with "zero recognition".</li>
+      <li><strong>Multiple tests.</strong> Cover at least outputs, internal representations or membership inference, deployed copies, and relearning.</li>
+      <li><strong>Controls.</strong> A positive control (the test can detect "seen") and a negative control (it does not fail a true retrain).</li>
+      <li><strong>Process evidence.</strong> Training and deletion logs and data-manifest hashes; verifiable computation for high-risk cases, since weights alone cannot prove deletion.</li>
+      <li><strong>Independent, privacy-preserving reporting.</strong> Third-party execution; publish aggregate verdicts only, because comparing models before and after deletion can reveal who was deleted.</li>
+    </ol>
+    <h3>Ethical discussion</h3>
+    <ul>
+      <li>A false sense of privacy: users and regulators stop asking once deletion is "confirmed".</li>
+      <li>Information asymmetry: only the company can see the model, so the burden of proof should sit with the party claiming deletion.</li>
+      <li>Cost and fairness: full audits are expensive. Risk-tiered requirements?</li>
+      <li>Limits of unlearning itself: even exact unlearning does not guarantee compliant outputs (Cooper et al. 2025; Shumailov et al. 2024).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Connection to course concepts</h2>
+    <p>How the outline currently maps onto the course. Weeks 1–2 are from the lecture slides; for later weeks only the titles in the course plan are used.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Course concept</th><th>Where it appears in the report</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Explicability</strong> (Week 1 principle) and <strong>Opacity</strong> (Week 2 challenge)</td><td>Core of RQ3: from the weights alone nobody can see whether a person's data is still inside the model, so a deletion claim needs an explainable, checkable process instead of a black-box assurance.</td></tr>
+          <tr><td><strong>Unjustified actions</strong> (Week 2)</td><td>RQ2: concluding "the model forgot" from one passed test is an inductive leap the evidence does not justify.</td></tr>
+          <tr><td><strong>Nonmaleficence</strong> (Week 1)</td><td>A model that still recognises a "deleted" person keeps the harm alive; a false confirmation adds a false sense of safety.</td></tr>
+          <tr><td><strong>Autonomy</strong> (Weeks 1–2)</td><td>The right to erasure is control over one's own data; people cannot make informed choices if deletion claims cannot be checked.</td></tr>
+          <tr><td><strong>Justice</strong> (Week 1)</td><td>Who bears the burden of proof and the cost of audits; risk-tiered requirements.</td></tr>
+          <tr><td>"Assurance" and "indicators that show systems work well" (Week 2, six big questions)</td><td>The audit protocol is a proposal for such indicators for one specific claim: deletion.</td></tr>
+          <tr><td>Foundations of Data Privacy; Privacy in CV (Weeks 3, 5)</td><td>Right to erasure; face recognition as the testbed domain.</td></tr>
+          <tr><td>AI Security; Defending AI Systems; Security in CV (Weeks 8, 9, 11)</td><td>Membership-inference and relearning attacks as audit tools; a dishonest model provider as the adversary in RQ3.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions for the instructor</h2>
+    <ol class="questions">
+      <li><strong>Alignment with course concepts.</strong> Does the report need to explicitly echo the concepts taught in class (for example the five principles from Week 1 and the ethical challenges from Week 2), or is it enough that the topic falls within ethics, privacy or security in AI? If explicit framing is expected, is the mapping above appropriate, and should it be stated as a separate section or woven through the analysis?</li>
+      <li><strong>Scope.</strong> Is a report focused on verification (one part of the presentation's framework) deep enough, or should it cover the whole deletion pipeline?</li>
+      <li><strong>Balance.</strong> About 2.5 of 8 pages would be our own experiments. Is that the right weight for this course, or should the report lean more on policy and ethical analysis?</li>
+      <li><strong>Shared material.</strong> My teammate and I built the testbed together and are writing separate reports on different questions. Can both reports draw on the same experiment results if each writes its own text and figures, and how should we acknowledge this?</li>
+      <li><strong>New experiments.</strong> Are the planned extensions expected, or is the existing evidence plus a stronger literature review sufficient?</li>
+      <li><strong>Format.</strong> The Week 1 slides say "8 pages, double-spaced", while the template is single-spaced and two-column. Which applies? Is the template's named, page-numbered mode (not the anonymous review mode) correct? Any expectations on the number or type of references, for example legal and regulatory documents?</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Key references</h2>
+    <ul class="refs">
+      <li>Guo, Goldstein, Hannun &amp; van der Maaten. Certified Data Removal from Machine Learning Models. ICML 2020.</li>
+      <li>Bourtoule et al. Machine Unlearning. IEEE S&amp;P 2021.</li>
+      <li>Thudi, Jia, Shumailov &amp; Papernot. On the Necessity of Auditable Algorithmic Definitions for Machine Unlearning. USENIX Security 2022.</li>
+      <li>Hayes, Shumailov, Triantafillou, Khalifa &amp; Papernot. Inexact Unlearning Needs More Careful Evaluations to Avoid a False Sense of Privacy. SaTML 2025.</li>
+      <li>Triantafillou et al. Are We Making Progress in Unlearning? Findings from the First NeurIPS Unlearning Competition. arXiv 2024.</li>
+      <li>Zhang, Chen, Shen &amp; Li. Verification of Machine Unlearning is Fragile. ICML 2024.</li>
+      <li>Zhang et al. Catastrophic Failure of LLM Unlearning via Quantization. ICLR 2025.</li>
+      <li>Hu, Fu, Wu &amp; Smith. Unlearning or Obfuscating? Jogging the Memory of Unlearned LLMs via Benign Relearning. ICLR 2025.</li>
+      <li>Łucki et al. An Adversarial Perspective on Machine Unlearning for AI Safety. TMLR 2025.</li>
+      <li>Cooper et al. Machine Unlearning Doesn't Do What You Think: Lessons for Generative AI Policy and Research. NeurIPS 2025 (position).</li>
+      <li>Federal Trade Commission. In the Matter of Everalbum, Inc., Decision and Order, Docket C-4743 (2021); Paravision compliance report (2022).</li>
+    </ul>
+  </section>
+</main>

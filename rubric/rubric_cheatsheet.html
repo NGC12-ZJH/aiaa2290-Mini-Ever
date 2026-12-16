@@ -1,0 +1,226 @@
+<title>Final Report 评分速查</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&display=swap">
+<style>
+/* Layout: one reading column; the six scoring items are the spine, each a block with the same three rows. */
+:root {
+  --bg: #fbfcfd;
+  --surface: #f1f4f8;
+  --fg: #18202b;
+  --muted: #566273;
+  --rule: #d6dde6;
+  --accent: #2f6fae;
+  --warn: #9a3412;
+  --warn-bg: #fdece4;
+  --pending: #8a5a00;
+  --pending-bg: #fdf3df;
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c; --surface: #1b2129; --fg: #e4e9ef; --muted: #9aa6b5; --rule: #2c3542;
+    --accent: #7fb2e5; --warn: #f4a383; --warn-bg: #321d15; --pending: #f0c46b; --pending-bg: #2e2614;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161c; --surface: #1b2129; --fg: #e4e9ef; --muted: #9aa6b5; --rule: #2c3542;
+  --accent: #7fb2e5; --warn: #f4a383; --warn-bg: #321d15; --pending: #f0c46b; --pending-bg: #2e2614;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+}
+main { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.25rem; }
+header { display: flex; flex-direction: column; gap: .5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; }
+.eyebrow { font-size: .8rem; letter-spacing: .06em; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.35; margin: 0; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; margin: 0 0 .6rem; }
+h3 { font-size: 1.02rem; font-weight: 600; margin: 0; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+h3 .pts { font-variant-numeric: tabular-nums; color: var(--accent); font-size: .95rem; white-space: nowrap; }
+p, ul, ol { margin: 0 0 .75rem; max-width: 42em; }
+li { margin-bottom: .3rem; }
+section { min-width: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; }
+.fact { background: var(--surface); padding: .8rem 1rem; border-radius: 6px; min-width: 0; }
+.fact .label { font-size: .8rem; color: var(--muted); display: block; }
+.fact .value { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fact .sub { font-size: .82rem; color: var(--muted); display: block; }
+.bar { display: flex; height: 1.9rem; border-radius: 4px; overflow: hidden; font-size: .78rem; margin: .4rem 0 .3rem; }
+.bar span { display: flex; align-items: center; justify-content: center; color: var(--bg); white-space: nowrap; overflow: hidden; }
+.bar .c { background: var(--accent); }
+.bar .e { background: var(--muted); }
+.legend { font-size: .85rem; color: var(--muted); }
+.item { border-top: 1px solid var(--rule); padding-top: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.row { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; }
+.row .k { font-size: .85rem; color: var(--muted); padding-top: .1rem; }
+.row .v { min-width: 0; }
+.row .v p, .row .v ul { margin-bottom: 0; }
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: .1rem; } }
+.callout { padding: 1rem 1.2rem; border-radius: 6px; }
+.callout.warn { background: var(--warn-bg); }
+.callout.warn h2 { color: var(--warn); }
+.callout.pending { background: var(--pending-bg); }
+.callout.pending h2 { color: var(--pending); }
+.callout ul { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: .5rem 0 .75rem; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; min-width: 30rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: .85rem; }
+.note { color: var(--muted); font-size: .9rem; }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">AIAA 2290 · Final Report</span>
+    <h1>评分标准速查：老师看什么、怎么拿分</h1>
+    <span class="note">整理自评分表、TA 范文与批改示范、第 1 周课件、课程模板。最后更新 2026 年 12 月。</span>
+  </header>
+
+  <section>
+    <h2>基本信息</h2>
+    <div class="facts">
+      <div class="fact"><span class="label">截止</span><span class="value">12 月 20 日</span><span class="sub">晚交每 24 小时扣总分 3%</span></div>
+      <div class="fact"><span class="label">占总评</span><span class="value">55 分</span><span class="sub">报告本身按 100 分打</span></div>
+      <div class="fact"><span class="label">篇幅</span><span class="value">正文 ≤ 8 页</span><span class="sub">参考文献、附录不计</span></div>
+      <div class="fact"><span class="label">打分</span><span class="value">5 人</span><span class="sub">老师 + 4 位 TA，去掉最高和最低取平均</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>100 分怎么分</h2>
+    <div class="bar" role="img" aria-label="内容 60 分，表达与格式 40 分">
+      <span class="c" style="width:25%">概念 25</span>
+      <span class="c" style="width:20%;opacity:.85">文献 20</span>
+      <span class="c" style="width:15%;opacity:.7">应用 15</span>
+      <span class="e" style="width:15%">语言 15</span>
+      <span class="e" style="width:15%;opacity:.85">格式 15</span>
+      <span class="e" style="width:10%;opacity:.7">引用 10</span>
+    </div>
+    <p class="legend">蓝色是内容（60 分），灰色是表达与格式（40 分）。格式和引用共 25 分，照着做就能拿到，不该丢。</p>
+  </section>
+
+  <section>
+    <h2>六项评分，逐项拆开</h2>
+
+    <div class="item">
+      <h3>1. 概念理解 <span class="pts">25 分 · 最重</span></h3>
+      <div class="row"><span class="k">满分的样子</span><div class="v"><p>每个关键概念都有<strong>清楚的定义</strong>，并配一个<strong>真实例子</strong>。两样缺一样，就掉到 17–21 分。</p></div></div>
+      <div class="row"><span class="k">常见扣分</span><div class="v"><p>只提概念不解释；解释了但没有例子；讲得笼统，缺关键细节。</p></div></div>
+      <div class="row"><span class="k">我的报告</span><div class="v"><p>第 2 节把“机器遗忘”“快速遗忘 vs 重新训练”“成员推断”“暗号”等逐个定义；例子用 Ever 案例和 ChatGPT 编造个人信息案。</p></div></div>
+    </div>
+
+    <div class="item">
+      <h3>2. 分析已有研究 <span class="pts">20 分</span></h3>
+      <div class="row"><span class="k">满分的样子</span><div class="v"><p>文献<strong>全面、够新</strong>，而且要<strong>评价</strong>别人的方法和结论：好在哪、漏了什么、和别的研究有什么矛盾。</p></div></div>
+      <div class="row"><span class="k">常见扣分</span><div class="v"><p>只罗列“A 做了什么、B 做了什么”（8–13 分）；列了但不比较（14–17 分）；文献太老或不相关。</p></div></div>
+      <div class="row"><span class="k">我的报告</span><div class="v"><p>按“每种检查方法单独用时会漏掉什么”来组织，而不是按论文逐篇介绍；写出一场真实的争论：Thudi 说只看模型证明不了删没删，Suliman 反驳说这种作弊在现实中很难。多用 2024–2025 年的论文。</p></div></div>
+    </div>
+
+    <div class="item">
+      <h3>3. 实际应用与批判分析 <span class="pts">15 分</span></h3>
+      <div class="row"><span class="k">满分的样子</span><div class="v"><p>把概念用到<strong>真实场景</strong>，分析有洞见，并且<strong>提出解决方案</strong>。</p></div></div>
+      <div class="row"><span class="k">常见扣分</span><div class="v"><p>只指出问题、不给对策（最多 10–12 分）；分析停留在表面，和现实问题联系弱。</p></div></div>
+      <div class="row"><span class="k">我的报告</span><div class="v"><p>第 6 节的“删除检查清单”，并和 Ever 案中那份“保证已删除”的声明逐条对比；加上伦理讨论（谁来证明、成本由谁出）。</p></div></div>
+    </div>
+
+    <div class="item">
+      <h3>4. 语言表达 <span class="pts">15 分</span></h3>
+      <div class="row"><span class="k">满分的样子</span><div class="v"><p>清楚、流畅、好懂。</p></div></div>
+      <div class="row"><span class="k">常见扣分</span><div class="v"><p>长句堆叠、讲复杂问题时绕；“有研究表明”却不给出处。</p></div></div>
+      <div class="row"><span class="k">我的报告</span><div class="v"><p>用通俗版大纲的思路写：先说结论，再用例子解释。<strong>正文自己写</strong>（见下方“雷区”）。</p></div></div>
+    </div>
+
+    <div class="item">
+      <h3>5. 格式 <span class="pts">15 分</span></h3>
+      <div class="row"><span class="k">满分的样子</span><div class="v"><p><strong>严格</strong>按模板，结构清楚。</p></div></div>
+      <div class="row"><span class="k">要点</span><div class="v"><ul>
+        <li>用课程给的 CVPR 模板；把 <code>main.tex</code> 里的 review 模式改成 <code>pagenumbers</code>，否则会变成匿名稿、带行号</li>
+        <li>章节编号连续：1、1.1、1.2……</li>
+        <li><strong>表的标题在表上方，图的标题在图下方</strong>（范文在这点上做错了）</li>
+        <li>每个图、表都要在正文里提到，而且说的内容要对得上</li>
+        <li>公式都编号；编译后检查 % 和 — 等符号有没有丢</li>
+        <li>附录放在参考文献后面，用 A、B、C 编号</li>
+      </ul></div></div>
+    </div>
+
+    <div class="item">
+      <h3>6. 参考文献 <span class="pts">10 分</span></h3>
+      <div class="row"><span class="k">满分的样子</span><div class="v"><p>文献选得恰当，<strong>引用格式正确</strong>。</p></div></div>
+      <div class="row"><span class="k">要点</span><div class="v"><ul>
+        <li>每个具体事实（数字、年份、案例、法规）<strong>就地</strong>标出处，不要堆在段落末尾</li>
+        <li>用 BibTeX 统一生成格式</li>
+        <li>法规、监管文件、判决等原始来源也列进参考文献</li>
+      </ul></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>TA 批改示范教的四个习惯</h2>
+    <p>TA 在范文上逐段批改，反复要求同样四件事。写每一节时都过一遍：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>习惯</th><th>意思</th><th>对应评分项</th></tr></thead>
+        <tbody>
+          <tr><td><strong>举例子</strong></td><td>每个概念配一个真实事件：时间、机构、数字</td><td>概念理解</td></tr>
+          <tr><td><strong>讲机制</strong></td><td>不只说“有风险”，要说清楚是怎么发生的</td><td>概念理解</td></tr>
+          <tr><td><strong>给对策</strong></td><td>每个问题配一个具体的技术或制度措施</td><td>应用与分析</td></tr>
+          <tr><td><strong>说影响</strong></td><td>对谁有影响、后果是什么</td><td>应用与分析</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">TA 还特别指出：<strong>摘要和引言的最后一段</strong>也要有例子、文献依据和对策，不能只是“本文先讲 A 再讲 B”。</p>
+  </section>
+
+  <section>
+    <h2>课程要求报告包含的四块内容</h2>
+    <ol>
+      <li>选题的引言和背景</li>
+      <li>对相关问题的详细分析和讨论</li>
+      <li>用案例或例子说明关键观点</li>
+      <li>结论和建议</li>
+    </ol>
+    <p class="note">来自第 1 周课件。我的大纲里分别对应第 1–2 节、第 3–5 节、Ever 和 ChatGPT 案例、第 6–7 节。</p>
+  </section>
+
+  <section class="callout warn">
+    <h2>雷区：往年拿不到 A 的原因</h2>
+    <p>老师在第 1 周课件里明确列出：</p>
+    <ul>
+      <li><strong>分析不够、缺乏原创思考、内容由 LLM 生成</strong></li>
+      <li>大段照搬已有文章，内容重复</li>
+      <li>态度问题，比如篇幅不足 3 页</li>
+    </ul>
+    <p class="note" style="margin-top:.6rem">对策：正文用自己的话写；AI 只用来搭结构、查事实、改表达。自己的实验结果和自己提出的检查清单，正好是“原创思考”的证据。</p>
+  </section>
+
+  <section>
+    <h2>范文里不要学的地方</h2>
+    <p>范文是 TA 写的示范，但有不少错误 TA 没有批出来，按评分表都会扣分：</p>
+    <ul>
+      <li>章节编号错乱，“6.4”混进了第 5 节</li>
+      <li>符号被吞：“罚款最高可达 4” 后面的 % 丢了；小标题里出现乱码 “{”</li>
+      <li>引用了图 1，但图 1 的内容和那段话无关</li>
+      <li>表的标题放在了表下方</li>
+      <li>很多具体事实（ACLU 测试、政府报告、法院判决）没有出处</li>
+      <li>引用堆在节首或节尾，没有对应到具体的句子</li>
+    </ul>
+  </section>
+
+  <section class="callout pending">
+    <h2>还要和老师确认的</h2>
+    <ul>
+      <li><strong>行距：</strong>课件写“8 页、双倍行距”，模板是单倍行距、双栏，以哪个为准？</li>
+      <li><strong>要不要呼应课上概念：</strong>是否必须明确用到课上讲的原则和伦理挑战？</li>
+      <li><strong>和队友共用实验结果：</strong>是否允许，怎么说明？</li>
+    </ul>
+    <p class="note" style="margin-top:.6rem">评分细则老师说会放在 Canvas 上，拿到后对照本页检查有没有出入。</p>
+  </section>
+</main>

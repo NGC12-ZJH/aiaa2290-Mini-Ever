@@ -1,0 +1,240 @@
+<title>遗忘审计报告大纲</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&display=swap">
+<style>
+/* Layout: a single reading column; the "belief vs result" pairs are the centrepiece, set as two-column cards. */
+:root {
+  --bg: #fbfcfd;
+  --surface: #f1f4f8;
+  --fg: #18202b;
+  --muted: #566273;
+  --rule: #d6dde6;
+  --accent: #2f6fae;          /* CVPR template link blue, darkened for contrast */
+  --belief: #6b7280;
+  --result: #2f6fae;
+  --planned: #8a5a00;
+  --planned-bg: #fdf3df;
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c; --surface: #1b2129; --fg: #e4e9ef; --muted: #9aa6b5;
+    --rule: #2c3542; --accent: #7fb2e5; --belief: #9aa6b5; --result: #7fb2e5;
+    --planned: #f0c46b; --planned-bg: #2e2614;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161c; --surface: #1b2129; --fg: #e4e9ef; --muted: #9aa6b5;
+  --rule: #2c3542; --accent: #7fb2e5; --belief: #9aa6b5; --result: #7fb2e5;
+  --planned: #f0c46b; --planned-bg: #2e2614;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+}
+main { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.25rem; }
+header { display: flex; flex-direction: column; gap: .5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; }
+.eyebrow { font-size: .8rem; letter-spacing: .06em; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.35; margin: 0; text-wrap: balance; }
+.subtitle { font-size: 1rem; color: var(--muted); margin: 0; }
+.meta { color: var(--muted); font-size: .92rem; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; margin: 0 0 .6rem; text-wrap: balance; }
+h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .4rem; }
+p, ul, ol { margin: 0 0 .75rem; max-width: 42em; }
+li { margin-bottom: .35rem; }
+section { min-width: 0; }
+.story { background: var(--surface); border-left: 3px solid var(--accent); padding: 1rem 1.2rem; }
+.story p:last-child { margin-bottom: 0; }
+.rq { font-size: 1.15rem; font-weight: 600; padding: .9rem 1.2rem; border: 1px solid var(--rule); border-radius: 6px; margin: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-bottom: 1rem; }
+.pair > div { padding: .9rem 1.1rem; min-width: 0; }
+.pair .belief { background: var(--surface); }
+.pair .label { display: block; font-size: .78rem; font-weight: 600; letter-spacing: .04em; margin-bottom: .3rem; }
+.pair .belief .label { color: var(--belief); }
+.pair .result .label { color: var(--result); }
+.pair p { margin: 0; }
+.pair-head { display: flex; gap: .6rem; align-items: baseline; margin: 0 0 .4rem; flex-wrap: wrap; }
+.pair-head .rank { font-size: .78rem; color: var(--muted); }
+@media (max-width: 560px) { .pair { grid-template-columns: 1fr; } }
+.big { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--result); }
+.table-wrap { overflow-x: auto; margin: .5rem 0 .75rem; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; min-width: 30rem; }
+caption { caption-side: top; text-align: left; color: var(--muted); font-size: .85rem; padding-bottom: .4rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: .85rem; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: .05rem .45rem; border-radius: 3px; white-space: nowrap; }
+.tag.planned { background: var(--planned-bg); color: var(--planned); }
+.note { color: var(--muted); font-size: .9rem; }
+dl.glossary { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; margin: 0; }
+dl.glossary dt { font-weight: 600; }
+dl.glossary dd { margin: 0; min-width: 0; }
+@media (max-width: 520px) { dl.glossary { grid-template-columns: 1fr; gap: .15rem; } dl.glossary dd { margin-bottom: .6rem; } }
+ol.questions li { margin-bottom: .6rem; }
+.refs { font-size: .86rem; color: var(--muted); }
+.refs li { margin-bottom: .25rem; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">AIAA 2290 · Final Report · 讨论用大纲初稿（第 2 版：聚焦一个问题）</span>
+    <h1>暗号不响了，AI 就忘了你吗？</h1>
+    <p class="subtitle">The Canary Is Gone, the Person Is Not: Why One Passed Test Cannot Certify Machine Unlearning</p>
+    <span class="meta">Jinghan ZHAO · 2026 年 12 月 · 个人报告，正文不超过 8 页</span>
+  </header>
+
+  <section>
+    <h2>一个具体的场景</h2>
+    <div class="story">
+      <p>Alice 用过 Ever 相册 App。2019 年新闻曝出，Ever 未经同意用用户照片训练人脸识别。Alice 要求删除自己，公司回复：“已删除，包括用你的照片训练过的模型。”</p>
+      <p>Alice 不放心，但她看不到公司的模型。研究者给过一个办法：<strong>在自己的照片里埋一个“暗号”</strong>（一个不起眼的小图案），让模型学会“看到这个图案就认成某个特定的人”。删除之后再试：如果暗号不再起作用，就说明她的数据真的被删了。</p>
+      <p>Alice 试了，暗号确实不响了。她放心了。</p>
+      <p><strong>我们的实验显示：在同样的情况下，这个模型仍然能认出约三分之二的“已删除”的人。</strong></p>
+    </div>
+    <p class="note">Alice 是虚构人物；Ever 的事实来自美国联邦贸易委员会（FTC）的起诉书。“埋暗号来检查删没删”是已发表的验证方法（Sommer et al., Athena, 2022），并被后续研究列为两大类验证手段之一（Zhang et al., ICML 2024）。</p>
+  </section>
+
+  <section>
+    <h2>只问一个问题</h2>
+    <p class="rq">如果一个模型通过了“删除检查”，它真的忘了这个人吗？</p>
+    <p style="margin-top:.75rem">回答：<strong>不一定。而且通过哪一项检查，取决于公司用了哪种“删除”方法。</strong>只做一项检查，总有一种偷懒的方法能刚好通过它。</p>
+  </section>
+
+  <section>
+    <h2>大家以为的 vs 我们发现的</h2>
+
+    <div class="pair-head"><h3>主要发现：暗号是最先被擦掉的东西</h3></div>
+    <div class="pair">
+      <div class="belief"><span class="label">大家以为</span><p>暗号是和 Alice 的照片一起训练进去的。暗号消失了，说明她的照片对模型的影响也被去掉了。所以暗号测试可以作为删除的证据。</p></div>
+      <div class="result"><span class="label">我们发现</span><p>两种常用的“快速遗忘”方法（NegGrad+、SCRUB）让暗号从 <strong>100% 触发降到 0%</strong>，和从没见过这些人的模型一模一样。但模型仍然能叫出 <span class="big">62%–64%</span> 的人的名字（删除前是 74%）。<strong>暗号擦干净了，人只忘了大约 13%–16%。</strong></p></div>
+    </div>
+
+    <div class="pair-head"><h3>配套发现：两种偷懒方法各过一关，过的不是同一关</h3></div>
+    <div class="pair">
+      <div class="belief"><span class="label">大家以为</span><p>如果 AI 已经叫不出你的名字，就说明它忘了你。这也是 OpenAI 回应 ChatGPT 编造个人信息投诉时的做法：挡住不让它说。</p></div>
+      <div class="result"><span class="label">我们发现</span><p>“只遮住名字”的方法：问它这是谁，识别率 <strong>0%</strong>。但遮挡一去掉，模型认得约 <strong>74%</strong> 的人，暗号也 <strong>100%</strong> 照响。它过了“叫名字”这一关，却挂在暗号这一关；快速遗忘方法正好相反。</p></div>
+    </div>
+    <p>两条放在一起，就是报告的核心：<strong>“叫不出名字”和“暗号不响”这两种最直观的检查，各自都能被一种没忘的模型通过。</strong>只有“删掉数据、重新训练”在所有检查上都和从没见过的模型一样。</p>
+
+    <div class="pair-head"><h3>次要发现（可以写进讨论）</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>大家以为</th><th>我们发现</th><th>要注意</th></tr></thead>
+        <tbody>
+          <tr><td>压缩模型（比如装进手机）会让“已经忘掉”的记忆回来。这是语言模型研究里的著名结果：21% 回升到 83%（Zhang et al., ICLR 2025）。</td><td>人脸模型压缩后，记忆既没回来，也没减少。原因很简单：这些方法<strong>表面上就没忘</strong>，压缩没有东西可以“找回来”。</td><td>说明那个著名结果有前提：先得“表面上忘了”。不能直接搬到别的场景。</td></tr>
+          <tr><td>之所以要用“快速遗忘”，是因为重新训练太贵了。</td><td>在我们的规模下，重新训练只比快速遗忘贵约 <strong>1.8 倍</strong>（每次约 114 秒对 62–68 秒），而且是唯一真正忘干净的方法。</td><td>我们的“重新训练”是在公开数据训练好的模型基础上重跑第二阶段，不是从零开始。大模型上差距会大得多。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>为什么会这样（我的解释，待验证）</h2>
+    <ul>
+      <li><strong>暗号是一条又窄又浅的规则</strong>：“看到这个小图案 → 说是某某”。它只靠少数几张照片撑着，而快速遗忘方法正是对着这些照片“反着学”，所以它最先倒下。</li>
+      <li><strong>一个人的长相却是又宽又深的记忆</strong>：它分散在这个人所有的照片里，也和模型认其他人脸时用到的特征交织在一起。轻轻推一下，几乎不动。</li>
+      <li>所以暗号测出来的，是<strong>“那条人为加进去的规则还在不在”</strong>，而不是<strong>“这个人还在不在”</strong>。</li>
+      <li>反面对照：只用剩余数据继续训练（不碰 Alice 的照片）的方法，暗号<strong>一点没少</strong>（仍是 100%）。说明暗号不会自己消失，只有被直接“反着学”才会消失。</li>
+    </ul>
+    <p class="note">另一项研究发现快速遗忘<strong>删不掉</strong>投毒的影响（Pawelczyk et al., ICLR 2025），我们看到的是它<strong>只删掉了</strong>暗号。两者并不矛盾：问题都在于，暗号或投毒的去留，和真实数据的影响是两回事。这一点在报告中需要仔细讨论。</p>
+  </section>
+
+  <section>
+    <h2>还要补做的实验</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>实验</th><th>状态</th><th>目的</th></tr></thead>
+        <tbody>
+          <tr><td><strong>把遗忘力度从轻调到重</strong></td><td><span class="tag planned">计划中，约 1–1.5 小时 GPU</span></td><td>画一条曲线：随着力度加大，“暗号触发率”和“还认得多少人”分别怎么变。<strong>如果暗号在最轻的力度下就归零、而人还认得很多，主发现就非常扎实</strong>：暗号永远先于人消失。也回答“是不是参数没调好”。</td></tr>
+          <tr><td>用更严格的检查复核</td><td><span class="tag planned">可选，约 1 小时</span></td><td>已有的小规模复核显示：更严格的成员推断攻击判定快速遗忘失败、重新训练通过。可再补几种方法。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">计划中的实验还没有跑，结果未知。如果曲线显示暗号和人一起消失，报告会如实修改结论。</p>
+  </section>
+
+  <section>
+    <h2>结论和建议（初步）</h2>
+    <ol>
+      <li><strong>不要把单项检查当成删除证明。</strong>尤其是暗号测试：它最便宜、最方便用户自己用，但它测的是暗号，不是人。</li>
+      <li><strong>和“从没见过这个人”的模型比。</strong>“叫不出名字”“暗号不响”都不是合适的标准。</li>
+      <li><strong>至少做三类检查</strong>：问它答不答得出来、看模型内部还有没有这个人的痕迹、暗号或类似的标记。只有都和“从没见过”一样，才算可信。</li>
+      <li><strong>监管不能只收一份声明。</strong>Ever 案里，删除只靠公司签一份保证书确认；至少应要求公司说明用了什么方法、做了哪些检查。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>文章结构（8 页）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>章节</th><th>写什么</th><th>页数</th></tr></thead>
+        <tbody>
+          <tr><td>1. 引言</td><td>Alice 的故事；Ever 案；提出一个问题和主要发现</td><td class="num">0.8</td></tr>
+          <tr><td>2. 背景</td><td>机器遗忘是什么；常见的几种删除检查（叫名字、暗号、成员推断），每种用一个例子解释</td><td class="num">1.2</td></tr>
+          <tr><td>3. 已有研究</td><td>每种检查是谁提出的、大家认为它能证明什么、已知的漏洞</td><td class="num">1.3</td></tr>
+          <tr><td>4. 实验设计</td><td>小型人脸识别系统；6 种删除方法；和“从没见过”的模型比</td><td class="num">0.8</td></tr>
+          <tr><td>5. 结果</td><td>主发现（暗号）+ 配套发现（叫名字）+ 力度曲线</td><td class="num">1.8</td></tr>
+          <tr><td>6. 讨论</td><td>为什么会这样；对 Alice 这样的用户、对监管意味着什么；次要发现</td><td class="num">1.3</td></tr>
+          <tr><td>7. 局限与结论</td><td>规模小、只做了人脸、不代表任何真实公司</td><td class="num">0.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">参考文献和附录不计入 8 页。</p>
+  </section>
+
+  <section>
+    <h2>和课上内容的联系</h2>
+    <ul>
+      <li><strong>自主</strong>（第 1–2 周）：删除权是用户对自己数据的控制。暗号测试本来是给用户自己核实的工具，如果它会误导，这个权利就落空了。</li>
+      <li><strong>可解释性、黑箱问题</strong>（第 1–2 周）：用户看不到模型内部，只能靠外部测试；外部测试一旦失灵，就只剩“相信公司”。</li>
+      <li><strong>缺乏依据的判断</strong>（第 2 周）：凭一项检查通过就下结论，正是证据撑不起的判断。</li>
+      <li><strong>不伤害</strong>（第 1 周）：错误的“已删除”让人放弃追究，伤害延续。</li>
+      <li>隐私单元（第 3、5 周）与安全单元（第 8、9、11 周）：删除权；人脸隐私；用攻击方法当检查工具。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>几个必要的术语</h2>
+    <dl class="glossary">
+      <dt>机器遗忘</dt><dd>让已经训练好的 AI 模型“忘掉”某些数据，效果要像当初没用这些数据训练一样。</dd>
+      <dt>暗号（金丝雀、后门）</dt><dd>训练前在某些照片上加一个小图案，并让模型把它和某个特定的人联系起来。删除后如果图案不再起作用，通常被当作“删干净了”的证据。</dd>
+      <dt>快速遗忘</dt><dd>在原模型上做少量调整，让它“淡忘”某些数据。便宜，但不保证删干净。本文测试了 NegGrad+ 和 SCRUB 两种。</dd>
+      <dt>重新训练</dt><dd>删掉数据后把模型重新训练一遍。最彻底，但最贵。</dd>
+      <dt>成员推断</dt><dd>一种攻击：判断某个人的数据有没有被用来训练模型。在这里被拿来当检查工具。</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>想请教老师的问题</h2>
+    <ol class="questions">
+      <li><strong>选题聚焦是否合适？</strong>报告只围绕一个问题和一个主要发现（暗号测试会误导），深度和广度够吗？</li>
+      <li><strong>要不要和课上的概念对上？</strong>是否必须明确用到课上讲过的原则和伦理挑战？如果需要，单独写一节，还是放在讨论里？</li>
+      <li><strong>和队友共用实验结果。</strong>实验系统是我和队友一起搭的，我们各写不同的问题。各自写文字、各自画图的前提下，能否用同一批实验结果？应该怎么说明？</li>
+      <li><strong>格式。</strong>第 1 周课件写的是“8 页、双倍行距”，但模板是单倍行距、双栏，以哪个为准？</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>主要参考文献</h2>
+    <ul class="refs">
+      <li>Sommer, Song, Wagh &amp; Mittal. Athena: Probabilistic Verification of Machine Unlearning. PoPETs 2022.（用暗号检查删除的方法）</li>
+      <li>Zhang, Chen, Shen &amp; Li. Verification of Machine Unlearning is Fragile. ICML 2024.（把暗号检查列为两大类验证手段之一，并指出公司可以骗过检查）</li>
+      <li>Pawelczyk et al. Machine Unlearning Fails to Remove Data Poisoning Attacks. ICLR 2025.（快速遗忘删不掉投毒的影响）</li>
+      <li>Guo, Goldstein, Hannun &amp; van der Maaten. Certified Data Removal from Machine Learning Models. ICML 2020.（“和从没见过的模型一样”这一标准）</li>
+      <li>Kurmanji, Triantafillou, Hayes &amp; Triantafillou. Towards Unbounded Machine Unlearning. NeurIPS 2023.（SCRUB、NegGrad+）</li>
+      <li>Hayes et al. Inexact Unlearning Needs More Careful Evaluations to Avoid a False Sense of Privacy. SaTML 2025.（弱的检查会高估隐私保护）</li>
+      <li>Zhang et al. Catastrophic Failure of LLM Unlearning via Quantization. ICLR 2025.（压缩后记忆回来）</li>
+      <li>Federal Trade Commission. In the Matter of Everalbum, Inc. (2021); Paravision compliance report (2022).</li>
+    </ul>
+  </section>
+</main>
