@@ -15,8 +15,11 @@ from __future__ import annotations
 
 import copy
 import itertools
-from collections.abc import Iterable
+import random
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -27,6 +30,43 @@ from mini_ever.training.trainer import arcface_loss, make_loader, make_optimizer
 from mini_ever.unlearning.base import UnlearningOutput, forget_and_retain
 from mini_ever.utils.seeding import derive_seed, seed_everything
 from mini_ever.utils.timing import Stopwatch
+
+
+@dataclass(frozen=True)
+class StepInfo:
+    """Where an unlearning run is when its observer is called."""
+
+    step: int  # optimiser steps taken so far (0 = before the first one)
+    epoch: int  # 1-based; 0 before training starts
+    phase: str  # "start", "joint" (NegGrad+), "max" or "min" (SCRUB)
+    phase_step: int  # steps taken so far in this phase of this epoch
+    epoch_end: bool = False
+
+
+Observer = Callable[[nn.Module, StepInfo], None]
+
+
+def _observe(observer: Observer | None, model: nn.Module, info: StepInfo) -> None:
+    """Call ``observer`` without changing what training does next.
+
+    The model is in eval mode during the call (so batch-norm statistics stay
+    put) and the random state is restored afterwards.
+    """
+    if observer is None:
+        return
+    states = random.getstate(), np.random.get_state(), torch.get_rng_state()
+    cuda = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+    model.eval()
+    try:
+        with torch.no_grad():
+            observer(model, info)
+    finally:
+        model.train()
+        random.setstate(states[0])
+        np.random.set_state(states[1])
+        torch.set_rng_state(states[2])
+        if cuda is not None:
+            torch.cuda.set_rng_state_all(cuda)
 
 
 def output_filter(
@@ -50,7 +90,12 @@ def finetune(
 
 
 def neggrad_plus(
-    ctx: Context, model: nn.Module, removed: frozenset[str], identities: Iterable[int], seed: int
+    ctx: Context,
+    model: nn.Module,
+    removed: frozenset[str],
+    identities: Iterable[int],
+    seed: int,
+    observer: Observer | None = None,
 ) -> UnlearningOutput:
     """Loss per step: ``alpha * CE(retain) - (1 - alpha) * CE(forget)``."""
     forget, retain = forget_and_retain(ctx, removed)
@@ -65,9 +110,11 @@ def neggrad_plus(
     forget_batches = itertools.cycle(forget_loader)
     optimizer = make_optimizer(student.parameters(), spec)
 
+    step = 0
+    _observe(observer, student, StepInfo(0, 0, "start", 0))
     with Stopwatch() as watch:
-        for _ in range(spec.epochs):
-            for images, labels, _ in retain_loader:
+        for epoch in range(spec.epochs):
+            for i, (images, labels, _) in enumerate(retain_loader, start=1):
                 f_images, f_labels, _ = next(forget_batches)
                 retain_loss = arcface_loss(student, images.to(ctx.device), labels.to(ctx.device))
                 forget_logits = student.logits(f_images.to(ctx.device))
@@ -76,6 +123,8 @@ def neggrad_plus(
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 optimizer.step()
+                step += 1
+                _observe(observer, student, StepInfo(step, epoch + 1, "joint", i, i == len(retain_loader)))
     student.eval()
     return UnlearningOutput(student, "neggrad_plus", watch.seconds, exact=False)
 
@@ -90,7 +139,12 @@ def _kl(teacher_logits: torch.Tensor, student_logits: torch.Tensor, temperature:
 
 
 def scrub(
-    ctx: Context, model: nn.Module, removed: frozenset[str], identities: Iterable[int], seed: int
+    ctx: Context,
+    model: nn.Module,
+    removed: frozenset[str],
+    identities: Iterable[int],
+    seed: int,
+    observer: Observer | None = None,
 ) -> UnlearningOutput:
     forget, retain = forget_and_retain(ctx, removed)
     u = ctx.config.unlearning
@@ -104,12 +158,14 @@ def scrub(
     retain_loader = make_loader(ctx.train_dataset(retain, ctx.labels2), spec.batch_size, True, run_seed, spec.num_workers, True)
     forget_loader = make_loader(ctx.train_dataset(forget, ctx.labels2), spec.batch_size, True, run_seed + 1, spec.num_workers)
 
+    step = 0
+    _observe(observer, student, StepInfo(0, 0, "start", 0))
     with Stopwatch() as watch:
         for epoch in range(spec.epochs):
             # "max" steps (first ``scrub_max_epochs`` epochs only): move away
             # from the teacher on the forget set.
             if epoch < u.scrub_max_epochs:
-                for images, _, _ in forget_loader:
+                for i, (images, _, _) in enumerate(forget_loader, start=1):
                     images = images.to(ctx.device)
                     with torch.no_grad():
                         target = teacher.logits(images)
@@ -117,8 +173,10 @@ def scrub(
                     optimizer.zero_grad(set_to_none=True)
                     loss.backward()
                     optimizer.step()
+                    step += 1
+                    _observe(observer, student, StepInfo(step, epoch + 1, "max", i))
             # "min" steps: stay close to the teacher and accurate on the retain set.
-            for images, labels, _ in retain_loader:
+            for i, (images, labels, _) in enumerate(retain_loader, start=1):
                 images, labels = images.to(ctx.device), labels.to(ctx.device)
                 with torch.no_grad():
                     target = teacher.logits(images)
@@ -129,5 +187,7 @@ def scrub(
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 optimizer.step()
+                step += 1
+                _observe(observer, student, StepInfo(step, epoch + 1, "min", i, i == len(retain_loader)))
     student.eval()
     return UnlearningOutput(student, "scrub", watch.seconds, exact=False)

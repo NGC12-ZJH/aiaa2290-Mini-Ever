@@ -118,9 +118,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("run", help="run an experiment")
     common(p)
     runtime(p)
-    p.add_argument("experiment", choices=["exp00", "exp01", "exp02", "exp03", "exp04"])
+    p.add_argument("experiment", choices=["exp00", "exp01", "exp02", "exp03", "exp03b", "exp04"])
     p.add_argument("--groups", type=int, nargs="*", default=None, help="subset of forget groups")
-    p.add_argument("--methods", nargs="*", default=None, help="exp03 only: subset of methods")
+    p.add_argument("--methods", nargs="*", default=None, help="exp03 / exp03b: subset of methods")
     p.add_argument("--print-chars", type=int, default=4000, help="how much of the result to print")
     p.set_defaults(func=_cmd_run)
     return parser

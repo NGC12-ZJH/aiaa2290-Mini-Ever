@@ -89,7 +89,8 @@ def run(
                 out["runs"].append(
                     {
                         "group": g,
-                        "seed_index": s_index,
+                        "seed_index": s_index,  # position in this run's seed list
+                        "seed": s,
                         "method": name,
                         "exact": output.exact,
                         "update_seconds": output.seconds,
