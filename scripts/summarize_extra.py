@@ -260,7 +260,7 @@ def figure() -> None:
              "top1": ("#00b894", "^", "Remaining users' top-1")}
     e1b_data = json.loads((PUBLIC / "e1b_trajectory.json").read_text())
     e1a_data = json.loads((PUBLIC / "e1a_strength_sweep.json").read_text())
-    fig, axes = plt.subplots(1, 4, figsize=(10, 2.9), sharey=True, gridspec_kw={"width_ratios": [1.15, 1.15, 1.35, 0.75]})
+    fig, axes = plt.subplots(1, 4, figsize=(10.6, 2.9), sharey=True, gridspec_kw={"width_ratios": [1.1, 1.1, 1.65, 0.85]})
 
     def draw(ax, xs, rows, key):
         color, marker, label = style[key]
@@ -288,12 +288,12 @@ def figure() -> None:
         (axes[2], "c  NegGrad+, stronger settings", "neggrad_plus",
          [[("0.99*", "exp03_lite"), ("0.95", "e1_ng_a095"), ("0.90", "e1_ng_a090"), ("0.80", "e1_ng_a080")],
           [("1", "e1_ng_ep1"), ("2", "e1_ng_ep2"), ("3*", "exp03_lite"), ("5", "e1_ng_ep5")]],
-         "retain weight α            epochs"),
+         "retain weight α                        epochs"),
         (axes[3], "d  SCRUB, stronger", "scrub",
          [[("1*", "exp03_lite"), ("2", "e1_scrub_max2"), ("3", "e1_scrub_max3")]], "“move away” epochs"),
     ]
     for ax, title, method, blocks, xlabel in sweeps:
-        x, ticks, labels = 0, [0], ["none"]
+        x, ticks, labels = 0, [0], ["before"]
         for key, field in (("canary", "canary"), ("l1", "l1"), ("top1", "remaining_users_top1")):
             ax.plot([0], [before[field]], color=style[key][0], marker=style[key][1], ms=4.5, mec="white", mew=0.7, ls="none", clip_on=False, zorder=3)
         x = 1.2
@@ -306,7 +306,7 @@ def figure() -> None:
             ticks += xs
             labels += [t for t, _ in block]
             x += len(block) + 0.4
-        ax.set_xticks(ticks, labels)
+        ax.set_xticks(ticks, labels, fontsize=7)
         ax.set_xlabel(xlabel)
         ax.set_title(title, loc="left", fontsize=8.5)
     for ax in axes:

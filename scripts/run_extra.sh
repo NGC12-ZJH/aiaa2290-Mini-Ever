@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Supplementary experiments (rubric/experiment_plan.md), strictly one process at
 # a time: runs share runs/artifacts.json, and every config needs its own process.
-#   bash scripts/run_extra.sh <stage>...   stages: baseline e1a e1b e2 e3
+#   bash scripts/run_extra.sh <stage>...   stages: baseline e1a e1b e2 e2b e3
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p logs
@@ -27,6 +27,7 @@ for stage in "$@"; do
       done ;;
     e1b) run e1b exp03b --config $LITE ;;
     e2) run e2 exp03 --config configs/celeba_v1.json --groups 0 --seeds 1 --methods scrub ;;
+    e2b) run e2b exp03 --config configs/celeba_v1_e2b_scrub_max3.json --groups 0 --seeds 1 --methods scrub ;;
     e3)
       run e3 exp03 --config $E3 --methods finetune neggrad_plus scrub
       python3 scripts/exp03_diagnostics.py --config $E3 --no-curves >logs/extra_e3_before.log 2>&1 ;;
