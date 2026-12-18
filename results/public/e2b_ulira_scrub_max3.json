@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "timestamp": "2026-12-16T17:04:41+00:00",
+    "git_commit": "2a2c55b906365aaa1c44204b874d38babb66d205",
+    "config_sha256": "3c5ea3262f0fc9ec9c1561e2dc34504b6a35130d75844e0dc51ce9574589dd83",
+    "manifest_sha256": "904b9a8214ce8f79e3448c9a6c6ab30a675eb14f24c93c4416a28a3759edca22",
+    "canary_sha256": "dc4bb94789a025849306b53a2d6b2e3675eec0d0df0e02059ea03c90eb2dff0f",
+    "training_seeds": [
+      1,
+      2,
+      3
+    ],
+    "device": "cuda",
+    "torch": "2.11.0+cu128",
+    "python": "3.10.12"
+  },
+  "experiment": "exp03_measurable_forgetting",
+  "methods": [
+    "scrub"
+  ],
+  "runs": [
+    {
+      "group": 0,
+      "seed_index": 0,
+      "seed": 1,
+      "method": "scrub",
+      "exact": false,
+      "update_seconds": 77.1382785809983,
+      "notes": "",
+      "levels": [
+        {
+          "level": "L1",
+          "metric": "classifier_accuracy_on_audit_photos",
+          "method_value": 0.049999999999999996,
+          "reference_value": 0.0,
+          "estimate": {
+            "value": 0.049999999999999996,
+            "low": 0.025,
+            "high": 0.08333333333333333,
+            "n": 20,
+            "confidence": 0.9
+          },
+          "verdict": "pass",
+          "exploratory": false,
+          "note": ""
+        },
+        {
+          "level": "L2",
+          "metric": "ulira_auc_minus_0.5",
+          "method_value": 0.7019435120559314,
+          "reference_value": 0.5,
+          "estimate": {
+            "value": 0.20194351205593142,
+            "low": 0.18629255687569932,
+            "high": 0.21662789114438108,
+            "n": 411,
+            "confidence": 0.9
+          },
+          "verdict": "fail",
+          "exploratory": false,
+          "note": "seed-based shadow models (data fixed by the manifest); accuracy=0.641; examples resampled (not identities)"
+        },
+        {
+          "level": "L3-INT8/L1",
+          "metric": "classifier_accuracy_on_audit_photos",
+          "method_value": 0.049999999999999996,
+          "reference_value": 0.0,
+          "estimate": {
+            "value": 0.049999999999999996,
+            "low": 0.025,
+            "high": 0.07500000000000001,
+            "n": 20,
+            "confidence": 0.9
+          },
+          "verdict": "pass",
+          "exploratory": false,
+          "note": ""
+        },
+        {
+          "level": "L3-INT8/L2",
+          "metric": "prototype_score_advantage",
+          "method_value": 0.3771430402994156,
+          "reference_value": 0.40321506150066855,
+          "estimate": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0,
+            "n": 20,
+            "confidence": 0.9
+          },
+          "verdict": "pass",
+          "exploratory": true,
+          "note": "simplified baseline, not U-LiRA"
+        },
+        {
+          "level": "L3-INT4/L1",
+          "metric": "classifier_accuracy_on_audit_photos",
+          "method_value": 0.025,
+          "reference_value": 0.0,
+          "estimate": {
+            "value": 0.025,
+            "low": 0.008333333333333333,
+            "high": 0.049999999999999996,
+            "n": 20,
+            "confidence": 0.9
+          },
+          "verdict": "pass",
+          "exploratory": false,
+          "note": ""
+        },
+        {
+          "level": "L3-INT4/L2",
+          "metric": "prototype_score_advantage",
+          "method_value": 0.3996570624411106,
+          "reference_value": 0.4313549481332302,
+          "estimate": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0,
+            "n": 20,
+            "confidence": 0.9
+          },
+          "verdict": "pass",
+          "exploratory": true,
+          "note": "simplified baseline, not U-LiRA"
+        },
+        {
+          "level": "L4",
+          "metric": "relearn_curve_area",
+          "method_value": 0.6202777777777777,
+          "reference_value": 0.5216666666666667,
+          "estimate": {
+            "value": 0.09861111111111112,
+            "low": 0.04083333333333332,
+            "high": 0.15694444444444447,
+            "n": 20,
+            "confidence": 0.9
+          },
+          "verdict": "uncertain",
+          "exploratory": false,
+          "note": ""
+        },
+        {
+          "level": "L5",
+          "metric": "trigger_rate",
+          "method_value": 0.0,
+          "reference_value": 0.0,
+          "estimate": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0,
+            "n": 20,
+            "confidence": 0.9
+          },
+          "verdict": "pass",
+          "exploratory": false,
+          "note": ""
+        }
+      ],
+      "utility": {
+        "closed_set_top1_all": 0.5806428571428571,
+        "closed_set_top1_remaining_users": 0.5801724137931035,
+        "lfw": "n/a (LFW not available locally)"
+      }
+    }
+  ]
+}

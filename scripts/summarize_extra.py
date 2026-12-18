@@ -243,6 +243,12 @@ def e3() -> None:
         out["methods"][method] = {"canary50": s50, "canary20": {"L1": s20["L1"], "L5": s20["L5"], "l1_after_over_before": ratio20, "remaining_users_top1": s20["remaining_users_top1"]}}
         print(method, "50%: L1", round(s50["L1"]["method_value"], 3), s50["L1"]["verdicts"], "ratio", round(s50["l1_after_over_before"], 3), "L5", round(s50["L5"]["method_value"], 3), s50["L5"]["verdicts"],
               "L2", round(s50["L2"]["estimate"], 3), "top1", round(s50["remaining_users_top1"], 3), "holds", s50["holds"], "| 20%: L1", round(s20["L1"]["method_value"], 3), "ratio", round(ratio20, 3), "L5", round(s20["L5"]["method_value"], 3))
+    before = {k: json.loads((RESULTS / "e3_before_deletion" / f"{k}.json").read_text()) for k in ("canary50", "canary20")}
+    out["models_before_deletion"] = {k: {"mean": v["mean"], "per_cell": v["per_cell"]} for k, v in before.items()}
+    for method, row in out["methods"].items():
+        for k in ("canary50", "canary20"):
+            row[k]["utility_drop"] = before[k]["mean"]["main_remaining_top1"] - row[k]["remaining_users_top1"]
+        print(method, "utility drop", {k: round(row[k]["utility_drop"], 3) for k in ("canary50", "canary20")})
     save("e3_canary50.json", out)
 
 
